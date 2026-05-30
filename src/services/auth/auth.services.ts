@@ -1,14 +1,15 @@
 import axios from 'axios';
 import { axiosGet } from '@/hook/useAxios';
 import { chromeStorage } from '@/utils/chromeStorage';
+import { getApiUrl, getExtensionSecret } from '@/utils/apiConfig';
 import { notifySessionChanged } from './auth.events';
 import authEndpoints from './auth.endpoints';
 import type { ISession, IUser } from './auth.types';
 
 const POLL_INTERVAL_MS = 1500;
 const POLL_MAX_ATTEMPTS = 80;
-const API_BASE_URL = import.meta.env.VITE_API_URL as string;
-const EXTENSION_SECRET = import.meta.env.VITE_EXTENSION_SECRET as string;
+const API_BASE_URL = getApiUrl();
+const EXTENSION_SECRET = getExtensionSecret();
 
 async function getSession(extState: string): Promise<ISession> {
   const response = await axiosGet.get<ISession>(authEndpoints.session(extState));

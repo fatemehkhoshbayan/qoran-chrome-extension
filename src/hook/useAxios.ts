@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { chromeStorage } from '@/utils/chromeStorage';
+import { getApiUrl, getExtensionSecret } from '@/utils/apiConfig';
 import { getCachedToken, notifySessionChanged } from '@/services/auth/auth.events';
 
 declare module 'axios' {
@@ -8,8 +9,8 @@ declare module 'axios' {
   }
 }
 
-const baseURL = import.meta.env.VITE_API_URL;
-const extensionSecret = import.meta.env.VITE_EXTENSION_SECRET;
+const baseURL = getApiUrl();
+const extensionSecret = getExtensionSecret();
 
 axios.defaults.baseURL = baseURL;
 

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Button } from '@/ui';
 import { chapterVerseCount } from '@/constant';
 import { useVerse } from '@/services/verse/verse.hooks';
@@ -8,9 +9,16 @@ interface NavigationControlsProps {
 }
 
 export default function NavigationControls({ verseKey, setVerseKey }: NavigationControlsProps) {
-    const { data: verse } = useVerse(verseKey);
-    
-    const OnChangeVerse = (action: 'next' | 'prev') => {
+  const { data: verse } = useVerse(verseKey);
+
+  // Keep navigation state in sync after the initial random verse loads.
+  useEffect(() => {
+    if (!verseKey && verse?.verse_key) {
+      setVerseKey(verse.verse_key);
+    }
+  }, [verse, verseKey, setVerseKey]);
+
+  const OnChangeVerse = (action: 'next' | 'prev') => {
         const currentChapter = verse?.chapter_id;
         const currentVerseNum = verse?.verse_number;
     
