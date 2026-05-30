@@ -5,6 +5,8 @@ import { resolve } from 'node:path';
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Relative asset paths are required for chrome-extension:// side panel pages.
+  base: './',
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {

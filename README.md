@@ -47,8 +47,10 @@ No QF OAuth credentials live in the extension — the backend owns them.
 3. Build the extension:
 
    ```bash
-   npm run build
+   npm run build:store
    ```
+
+   Use `build:store` (not plain `build`) before uploading to the Chrome Web Store. It verifies that `VITE_API_URL` points at your **production** API, not localhost or a Vercel preview deployment (preview URLs are SSO-protected and will fail store review).
 
 4. In **Chrome** or **Edge**, open `chrome://extensions` (or `edge://extensions`), enable **Developer mode**, click **Load unpacked**, and choose the **`dist`** folder produced by the build.
 
@@ -68,6 +70,18 @@ No QF OAuth credentials live in the extension — the backend owns them.
 - Log in to save verses with the heart button; the filled heart persists across sessions.
 - **View Favorites** (footer, logged-in only) opens your Quran.com profile.
 - **Logout** clears the local session; the extension returns to guest mode.
+
+## Chrome Web Store submission
+
+1. Set `.env` to production values:
+   - `VITE_API_URL=https://quran-chrome-extension-api.vercel.app` (no trailing slash)
+   - `VITE_EXTENSION_SECRET` must match `EXTENSION_SECRET` on the production Vercel API
+2. On the API (Vercel → Environment Variables), set `EXTENSION_ID` to your **published** store ID (`diilngbfimlnkdbabjhadnblkhfbfcge` for Daily Quran).
+3. Run `npm run build:store` and zip the **`dist`** folder contents.
+4. In the store listing **Reviewer notes**, include:
+   - Click the **Daily Quran** toolbar icon to open the **side panel** (not a popup).
+   - A random verse loads automatically; use **prev** / **next** to navigate.
+   - **Show Tafsir** and **Ask AI** appear below the verse (no login required).
 
 ## Development
 
