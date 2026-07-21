@@ -1,15 +1,18 @@
 import { useEffect } from 'react';
-import { Button } from '@/ui';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { chapterVerseCount } from '@/constant';
 import { useVerse } from '@/services/verse/verse.hooks';
+import { useTheme } from '@/theme';
+import { IconButton } from '@/ui';
 
-interface NavigationControlsProps {
+interface INavigationControlsProps {
   verseKey: string;
   setVerseKey: (verseKey: string) => void;
 }
 
-export default function NavigationControls({ verseKey, setVerseKey }: NavigationControlsProps) {
+export default function NavigationControls({ verseKey, setVerseKey }: INavigationControlsProps) {
   const { data: verse } = useVerse(verseKey);
+  const { tokens } = useTheme();
 
   // Keep navigation state in sync after the initial random verse loads.
   useEffect(() => {
@@ -18,54 +21,59 @@ export default function NavigationControls({ verseKey, setVerseKey }: Navigation
     }
   }, [verse, verseKey, setVerseKey]);
 
-  const OnChangeVerse = (action: 'next' | 'prev') => {
-        const currentChapter = verse?.chapter_id;
-        const currentVerseNum = verse?.verse_number;
-    
-        if (!currentChapter || !currentVerseNum) return;
-    
-        let nextChapter = currentChapter;
-        let nextVerse = currentVerseNum;
-    
-        const maxInChapter = chapterVerseCount[nextChapter];
-    
-        if (action === 'next') {
-          if (nextVerse < maxInChapter) {
-            nextVerse++;
-          } else if (nextChapter < 114) {
-            nextChapter++;
-            nextVerse = 1;
-          }
-        } else {
-          if (nextVerse > 1) {
-            nextVerse--;
-          } else if (nextChapter > 1) {
-            nextChapter--;
-            nextVerse = chapterVerseCount[nextChapter];
-          }
-        }
-    
-        setVerseKey(`${nextChapter}:${nextVerse}`);
-      };
+  const isFirstVerse = verseKey === '1:1';
+  const isLastVerse = verseKey === '114:6';
+
+  const onChangeVerse = (action: 'next' | 'prev') => {
+    const currentChapter = verse?.chapter_id;
+    const currentVerseNum = verse?.verse_number;
+
+    if (!currentChapter || !currentVerseNum) return;
+
+    let nextChapter = currentChapter;
+    let nextVerse = currentVerseNum;
+
+    const maxInChapter = chapterVerseCount[nextChapter];
+
+    if (action === 'next') {
+      if (nextVerse < maxInChapter) {
+        nextVerse++;
+      } else if (nextChapter < 114) {
+        nextChapter++;
+        nextVerse = 1;
+      }
+    } else {
+      if (nextVerse > 1) {
+        nextVerse--;
+      } else if (nextChapter > 1) {
+        nextChapter--;
+        nextVerse = chapterVerseCount[nextChapter];
+      }
+    }
+
+    setVerseKey(`${nextChapter}:${nextVerse}`);
+  };
 
   return (
-    <>
-      {/* Navigation Controls */}
-      <div className="flex shrink-0 gap-3">
-        <Button
-          text="prev"
-          onClick={() => OnChangeVerse('prev')}
-          disabled={verseKey === '1:1'}
-          className={verseKey === '1:1' ? 'cursor-not-allowed opacity-30' : ''}
-        />
-        {/* <Button text="play" /> */}
-        <Button
-          text="next"
-          disabled={verseKey === '114:6'}
-          onClick={() => OnChangeVerse('next')}
-          className={verseKey === '114:6' ? 'cursor-not-allowed opacity-30' : ''}
-        />
-      </div>
-    </>
+    <div className="flex shrink-0 items-center justify-center gap-3">
+      <IconButton
+        icon={<ChevronLeft size={18} strokeWidth={2.5} />}
+        onClick={() => onChangeVerse('prev')}
+        disabled={isFirstVerse}
+        ariaLabel="Previous verse"
+        size={44}
+        background={isFirstVerse ? tokens.navDis : tokens.primary}
+        color={isFirstVerse ? tokens.navDisFg : tokens.primaryFg}
+      />
+      <IconButton
+        icon={<ChevronRight size={18} strokeWidth={2.5} />}
+        onClick={() => onChangeVerse('next')}
+        disabled={isLastVerse}
+        ariaLabel="Next verse"
+        size={44}
+        background={isLastVerse ? tokens.navDis : tokens.primary}
+        color={isLastVerse ? tokens.navDisFg : tokens.primaryFg}
+      />
+    </div>
   );
 }

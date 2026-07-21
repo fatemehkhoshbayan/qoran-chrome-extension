@@ -8,7 +8,7 @@ function App() {
 
   return (
     <Layout>
-      <div className="flex flex-1 flex-col gap-5 overflow-hidden">
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
         <VerseBox verseKey={verseKey} />
         <NavigationControls verseKey={verseKey} setVerseKey={setVerseKey} />
       </div>
