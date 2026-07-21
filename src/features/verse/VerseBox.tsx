@@ -1,65 +1,79 @@
+import { useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { useSession } from '@/services/auth/auth.hooks';
 import authServices from '@/services/auth/auth.services';
 import { useVerse } from '@/services/verse/verse.hooks';
-import { Box, Button } from '@/ui';
+import { useTheme } from '@/theme';
 import VerseCard from './VerseCard';
 import { TafsirBox } from '@/features/tafsir/TafsirBox';
 
 export default function VerseBox({ verseKey }: { verseKey: string }) {
   const { isLoggedIn } = useSession();
+  const { tokens } = useTheme();
   const { data: verse, isPending, error } = useVerse(verseKey);
-  const tafsirVerseKey = verseKey || verse?.verse_key || '';
+  const [showTafsir, setShowTafsir] = useState(false);
+  const [lastVerseKey, setLastVerseKey] = useState(verse?.verse_key);
+
+  // Collapse the tafsir panel whenever the displayed verse changes.
+  // Adjusted during render (rather than in an effect) to avoid an extra
+  // render pass; see https://react.dev/learn/you-might-not-need-an-effect
+  if (verse?.verse_key !== lastVerseKey) {
+    setLastVerseKey(verse?.verse_key);
+    setShowTafsir(false);
+  }
 
   return (
-    <Box className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-2 text-center">
-          {error && (
-            <div className="flex flex-col items-center justify-center gap-8 py-20 text-center">
-              <TriangleAlert className="h-10 w-10 text-amber-400" aria-hidden />
-              <p className="max-w-[220px] text-base text-slate-600">
-                We couldn't load the verse. Check your connection and try again.
-              </p>
-              <Button
-                onClick={() => window.location.reload()}
-                text="Try Again"
-                className="bg-emerald-600! px-4 py-2 text-base text-white hover:bg-emerald-700!"
-              />
-            </div>
-          )}
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto">
+        {error && (
+          <div className="flex flex-col items-center justify-center gap-6 py-16 text-center">
+            <TriangleAlert className="h-10 w-10" style={{ color: tokens.error }} aria-hidden />
+            <p className="max-w-[220px] text-sm" style={{ color: tokens.transFg }}>
+              We couldn't load the verse. Check your connection and try again.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-xl px-4 py-2 text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-95"
+              style={{ background: tokens.primary, color: tokens.primaryFg }}
+            >
+              Try Again
+            </button>
+          </div>
+        )}
 
-          {isPending && (
-            <div>
-              {/* Chapter Badge */}
-              <div className="flex shrink-0 animate-pulse justify-center">
-                <span className="rounded-full bg-emerald-50 px-5 py-2 text-xs font-semibold tracking-[0.15em] text-emerald-700 uppercase">
-                  {'Loading…'}
-                </span>
-              </div>
+        {isPending && !verse && (
+          <div className="flex animate-pulse flex-col items-center gap-3 py-16 text-center">
+            <span
+              className="rounded-full px-5 py-2 text-xs font-semibold tracking-[0.15em] uppercase"
+              style={{ background: tokens.badgeBg, color: tokens.badgeFg }}
+            >
+              Loading…
+            </span>
+            <p className="text-sm" style={{ color: tokens.transFg }}>
+              Seeking verse…
+            </p>
+          </div>
+        )}
 
-              <p className="animate-pulse py-10 text-base text-slate-500">Seeking verse…</p>
-            </div>
-          )}
-
-          {verse && (
-            <div className="flex flex-col gap-1">
-              {/* Chapter Badge */}
-              <div className="flex shrink-0 justify-center py-3">
-                <span className="rounded-full bg-emerald-50 px-5 py-2 text-xs font-semibold tracking-[0.15em] text-emerald-700 uppercase">
-                  {verse?.chapter_name ? `${verse.chapter_name}` : '…'}
-                </span>
-              </div>
-              <VerseCard
-                verse={verse}
-                isLoggedIn={isLoggedIn}
-                onFavoriteGuest={() => authServices.login().catch(() => {})}
-              />
-            </div>
-          )}
-        </div>
-        {verse && <TafsirBox key={tafsirVerseKey} verse={verse} />}
+        {verse && (
+          <VerseCard
+            verse={verse}
+            isLoggedIn={isLoggedIn}
+            showTafsir={showTafsir}
+            onFavoriteGuest={() => authServices.login().catch(() => {})}
+          />
+        )}
       </div>
-    </Box>
+
+      {verse && (
+        <TafsirBox
+          key={verse.verse_key}
+          verse={verse}
+          showTafsir={showTafsir}
+          onToggleTafsir={() => setShowTafsir(previous => !previous)}
+        />
+      )}
+    </div>
   );
 }
