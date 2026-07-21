@@ -1,9 +1,11 @@
 import type { IUser } from '../services/auth/auth.types';
+import type { ThemeMode } from '../theme/theme';
 
 type StorageSchema = {
   sessionToken: string;
   user: IUser;
   extState: string;
+  themeMode: ThemeMode;
 };
 
 function isAvailable(): boolean {
