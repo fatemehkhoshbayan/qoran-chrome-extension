@@ -3,6 +3,8 @@ const QueryKeys = {
   TAFSIR: 'tafsir',
   SESSION: 'session',
   BOOKMARKS: 'bookmarks',
+  PREFERENCES: 'preferences',
+  LANGUAGES: 'languages',
 } as const;
 
 export default QueryKeys;
