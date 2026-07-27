@@ -1,16 +1,15 @@
 import { useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
-import { useSession } from '@/services/auth/auth.hooks';
-import authServices from '@/services/auth/auth.services';
-import { useVerse } from '@/services/verse/verse.hooks';
+import { useSession, authServices, useVerse } from '@/services';
 import { useTheme } from '@/theme';
+import TafsirBox from '../tafsir/TafsirBox';
 import VerseCard from './VerseCard';
-import { TafsirBox } from '@/features/tafsir/TafsirBox';
+import type { IVerseBoxProps } from './interfaces';
 
-export default function VerseBox({ verseKey }: { verseKey: string }) {
+export default function VerseBox({ verseKey, translationId }: IVerseBoxProps) {
   const { isLoggedIn } = useSession();
   const { tokens } = useTheme();
-  const { data: verse, isPending, error } = useVerse(verseKey);
+  const { data: verse, isPending, error } = useVerse(verseKey, translationId);
   const [showTafsir, setShowTafsir] = useState(false);
   const [lastVerseKey, setLastVerseKey] = useState(verse?.verse_key);
 
@@ -24,11 +23,11 @@ export default function VerseBox({ verseKey }: { verseKey: string }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="scrollbar-none min-h-0 flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 scrollbar-none overflow-y-auto">
         {error && (
           <div className="flex flex-col items-center justify-center gap-6 py-16 text-center">
             <TriangleAlert className="h-10 w-10" style={{ color: tokens.error }} aria-hidden />
-            <p className="max-w-[220px] text-sm" style={{ color: tokens.transFg }}>
+            <p className="max-w-55 text-sm" style={{ color: tokens.transFg }}>
               We couldn't load the verse. Check your connection and try again.
             </p>
             <button
@@ -72,6 +71,8 @@ export default function VerseBox({ verseKey }: { verseKey: string }) {
           verse={verse}
           showTafsir={showTafsir}
           onToggleTafsir={() => setShowTafsir(previous => !previous)}
+          isLoggedIn={isLoggedIn}
+          onLoginRequired={() => authServices.login().catch(() => {})}
         />
       )}
     </div>
