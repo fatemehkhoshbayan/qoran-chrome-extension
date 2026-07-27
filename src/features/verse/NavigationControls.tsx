@@ -1,14 +1,10 @@
 import { useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { chapterVerseCount } from '@/constant';
-import { useVerse } from '@/services/verse/verse.hooks';
+import { useVerse } from '@/services';
 import { useTheme } from '@/theme';
 import { IconButton } from '@/ui';
-
-interface INavigationControlsProps {
-  verseKey: string;
-  setVerseKey: (verseKey: string) => void;
-}
+import type { INavigationControlsProps } from './interfaces';
 
 export default function NavigationControls({ verseKey, setVerseKey }: INavigationControlsProps) {
   const { data: verse } = useVerse(verseKey);

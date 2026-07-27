@@ -25,6 +25,11 @@ export const typography: Record<string, CSSProperties> = {
   tafsirLabel: { fontSize: '9.5px', letterSpacing: '0.14em', fontWeight: 700 },
   tafsirText: { fontSize: '13px', lineHeight: 1.8 },
   actionLabel: { fontSize: '14px', fontWeight: 600 },
+  settingsTitle: { fontSize: '16px', fontWeight: 500 },
+  settingsSection: { fontSize: '12px', letterSpacing: '0.04em', fontWeight: 600 },
+  settingsLabel: { fontSize: '15px', fontWeight: 500 },
+  settingsSubtitle: { fontSize: '12px' },
+  settingsBadge: { fontSize: '12px', fontWeight: 500 },
 };
 
 export type TypographyKey = keyof typeof typography;

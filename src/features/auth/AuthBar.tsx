@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { LogIn, LogOut } from 'lucide-react';
-import { useSession } from '@/services/auth/auth.hooks';
-import authServices from '@/services/auth/auth.services';
+import { authServices, useSession } from '@/services';
 import { useTheme } from '@/theme';
 
 export function AuthBar() {

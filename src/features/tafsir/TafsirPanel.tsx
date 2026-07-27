@@ -2,15 +2,12 @@ import { useState } from 'react';
 import DOMPurify from 'dompurify';
 import { useTheme } from '@/theme';
 import { useTafsirText } from './useTafsirText';
+import type { ITafsirPanelProps } from './interfaces';
 
 const PREVIEW_WORD_COUNT = 26;
 
-interface ITafsirPanelProps {
-  tafsirHtml: string;
-}
-
 /** Rendered inline inside the verse card when the "Show Tafsir" action is toggled on. */
-export function TafsirPanel({ tafsirHtml }: ITafsirPanelProps) {
+export default function TafsirPanel({ tafsirHtml }: ITafsirPanelProps) {
   const { tokens, typography } = useTheme();
   const [expanded, setExpanded] = useState(false);
   const tafsirText = useTafsirText(tafsirHtml);
@@ -37,7 +34,10 @@ export function TafsirPanel({ tafsirHtml }: ITafsirPanelProps) {
       className="animate-in fade-in px-5 pt-4 pb-5 duration-200"
       style={{ borderTop: `1px solid ${tokens.border}`, background: tokens.tafsirBg }}
     >
-      <p className="mb-2 uppercase" style={{ ...typography.tafsirLabel, color: tokens.tafsirLabel }}>
+      <p
+        className="mb-2 uppercase"
+        style={{ ...typography.tafsirLabel, color: tokens.tafsirLabel }}
+      >
         Tafsir
       </p>
 
