@@ -73,12 +73,11 @@ export default function LanguagePickerSheet({
 
         <div className="min-h-0 flex-1 scrollbar-none overflow-y-auto pb-4">
           {filteredLanguages.map(language => {
-            const isSelected =
-              selectedLanguage?.defaultTranslation.id === language.defaultTranslation.id;
+            const isSelected = selectedLanguage?.iso_code === language.iso_code;
 
             return (
               <button
-                key={language.defaultTranslation.id}
+                key={language.iso_code}
                 type="button"
                 disabled={isUpdating}
                 onClick={() => {

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import QueryKeys from '@/services/enums';
 import preferencesServices from './preferences.services';
-import type { ILanguageOption } from './preferences.types';
+import type { ILanguageOption, IUserPreferences } from './preferences.types';
 import { DEFAULT_TRANSLATION_ID } from './preferences.types';
 
 export function useLanguages(isLoggedIn: boolean) {
@@ -32,20 +32,18 @@ export function usePreferences(isLoggedIn: boolean) {
       }),
     onMutate: async language => {
       await queryClient.cancelQueries({ queryKey: [QueryKeys.PREFERENCES] });
-      const previous = queryClient.getQueryData([QueryKeys.PREFERENCES]);
-      queryClient.setQueryData([QueryKeys.PREFERENCES], {
+      const previous = queryClient.getQueryData<IUserPreferences>([QueryKeys.PREFERENCES]);
+      queryClient.setQueryData<IUserPreferences>([QueryKeys.PREFERENCES], {
         translationId: language.defaultTranslation.id,
         languageIso: language.iso_code,
       });
       return { previous };
     },
     onError: (_error, _language, context) => {
-      if (context?.previous !== undefined) {
-        queryClient.setQueryData([QueryKeys.PREFERENCES], context.previous);
-      }
+      queryClient.setQueryData([QueryKeys.PREFERENCES], context?.previous ?? null);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [QueryKeys.PREFERENCES] });
+    onSuccess: data => {
+      queryClient.setQueryData([QueryKeys.PREFERENCES], data);
       queryClient.invalidateQueries({ queryKey: [QueryKeys.VERSE] });
     },
   });
@@ -64,11 +62,9 @@ export function usePreferences(isLoggedIn: boolean) {
       : undefined;
 
   const selectedLanguage =
+    languagesQuery.data?.languages.find(language => language.iso_code === savedLanguageIso) ??
     languagesQuery.data?.languages.find(
       language => language.defaultTranslation.id === savedTranslationId,
-    ) ??
-    languagesQuery.data?.languages.find(
-      language => language.iso_code === savedLanguageIso,
     ) ??
     languagesQuery.data?.languages.find(language => language.iso_code === 'en') ??
     null;
