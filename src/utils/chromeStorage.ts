@@ -1,5 +1,5 @@
-import type { IUser } from '../services/auth/auth.types';
-import type { ThemeMode } from '../theme/theme';
+import type { IUser } from '@/services';
+import type { ThemeMode } from '@/theme';
 
 type StorageSchema = {
   sessionToken: string;
