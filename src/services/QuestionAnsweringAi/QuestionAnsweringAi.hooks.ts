@@ -3,7 +3,7 @@ import QuestionAnsweringAiServices from './QuestionAnsweringAi.services';
 import type { IAiAnswerRequest, IAiAnswerResponse } from './QuestionAnsweringAi.types';
 
 export function useQuestionAnsweringAi() {
-  const { mutate, data, isPending, error, isSuccess, isError } = useMutation<
+  const { mutate, data, isPending, error, isSuccess, isError, reset } = useMutation<
     IAiAnswerResponse,
     Error,
     IAiAnswerRequest
@@ -18,5 +18,6 @@ export function useQuestionAnsweringAi() {
     error,
     isSuccess,
     isError,
+    resetAiAnswer: reset,
   };
 }

@@ -12,13 +12,26 @@ export default function TafsirBox({
   onLoginRequired,
 }: ITafsirBoxProps) {
   const { tokens, typography } = useTheme();
-  const { generateAiAnswer, explanation, isPending, isSuccess, isError, error } =
-    useQuestionAnsweringAi();
+  const {
+    generateAiAnswer,
+    explanation,
+    isPending,
+    isSuccess,
+    isError,
+    error,
+    resetAiAnswer,
+  } = useQuestionAnsweringAi();
   const [isAsking, setIsAsking] = useState(false);
   const [question, setQuestion] = useState('');
   const [lastQuestion, setLastQuestion] = useState('');
 
   const tafsirHtml = verse.tafsir?.text ?? '';
+
+  const clearAiSession = () => {
+    resetAiAnswer();
+    setQuestion('');
+    setLastQuestion('');
+  };
 
   const handleAction = (questionText: string) => {
     const sanitizedQuestion = questionText.trim();
@@ -26,6 +39,7 @@ export default function TafsirBox({
       return;
     }
 
+    resetAiAnswer();
     generateAiAnswer({
       chapter_name: verse.chapter_name,
       verseKey: verse.verse_key,
@@ -75,7 +89,12 @@ export default function TafsirBox({
               onLoginRequired?.();
               return;
             }
-            setIsAsking(previous => !previous);
+            setIsAsking(previous => {
+              if (previous) {
+                clearAiSession();
+              }
+              return !previous;
+            });
           }}
           className="flex flex-1 items-center justify-center gap-2 rounded-xl py-3 transition-all hover:opacity-91 active:scale-[0.98]"
           style={{
@@ -168,7 +187,7 @@ export default function TafsirBox({
         </div>
       )}
 
-      {isSuccess && explanation && (
+      {isSuccess && !isPending && explanation && (
         <div className="flex flex-col gap-2">
           <div
             className="animate-in fade-in slide-in-from-bottom-1 rounded-xl p-4 shadow-sm duration-300"
