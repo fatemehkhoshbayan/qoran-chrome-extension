@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { BookOpen, Sparkles } from 'lucide-react';
-import { useQuestionAnsweringAi } from '@/services/QuestionAnsweringAi/QuestionAnsweringAi.hooks';
-import type { IVerse } from '@/services/verse/verse.types';
+import { useQuestionAnsweringAi } from '@/services';
 import { useTheme } from '@/theme';
+import type { ITafsirBoxProps } from './interfaces';
 
-interface IProps {
-  verse: IVerse;
-  showTafsir: boolean;
-  onToggleTafsir: () => void;
-}
-
-export const TafsirBox: React.FC<IProps> = ({ verse, showTafsir, onToggleTafsir }) => {
+export default function TafsirBox({
+  verse,
+  showTafsir,
+  onToggleTafsir,
+  isLoggedIn,
+  onLoginRequired,
+}: ITafsirBoxProps) {
   const { tokens, typography } = useTheme();
   const { generateAiAnswer, explanation, isPending, isSuccess, isError, error } =
     useQuestionAnsweringAi();
@@ -38,11 +38,16 @@ export const TafsirBox: React.FC<IProps> = ({ verse, showTafsir, onToggleTafsir 
     setQuestion('');
   };
 
-  const errorMessage =
-    error?.message?.toLowerCase().includes('503') ||
-    error?.message?.toLowerCase().includes('service unavailable')
-      ? 'AI service is busy right now. Please try again in a few seconds.'
-      : 'Could not generate tafsir right now. Please try again.';
+  const errorMessage = (() => {
+    const message = error?.message?.toLowerCase() ?? '';
+    if (message.includes('429') || message.includes('too many requests')) {
+      return "You've reached the AI usage limit. Try again later.";
+    }
+    if (message.includes('503') || message.includes('service unavailable')) {
+      return 'AI service is busy right now. Please try again in a few seconds.';
+    }
+    return 'Could not generate tafsir right now. Please try again.';
+  })();
 
   return (
     <div className="flex shrink-0 flex-col gap-2">
@@ -65,9 +70,20 @@ export const TafsirBox: React.FC<IProps> = ({ verse, showTafsir, onToggleTafsir 
 
         <button
           type="button"
-          onClick={() => setIsAsking(previous => !previous)}
+          onClick={() => {
+            if (!isLoggedIn) {
+              onLoginRequired?.();
+              return;
+            }
+            setIsAsking(previous => !previous);
+          }}
           className="flex flex-1 items-center justify-center gap-2 rounded-xl py-3 transition-all hover:opacity-91 active:scale-[0.98]"
-          style={{ ...typography.actionLabel, background: tokens.gradBtn, color: tokens.gradBtnFg, boxShadow: tokens.gradShadow }}
+          style={{
+            ...typography.actionLabel,
+            background: tokens.gradBtn,
+            color: tokens.gradBtnFg,
+            boxShadow: tokens.gradShadow,
+          }}
         >
           <Sparkles size={15} strokeWidth={2} aria-hidden />
           Ask AI
@@ -88,7 +104,11 @@ export const TafsirBox: React.FC<IProps> = ({ verse, showTafsir, onToggleTafsir 
             onChange={event => setQuestion(event.target.value)}
             placeholder="Ask AI a question"
             className="w-full rounded-lg px-3 py-2 text-sm outline-none"
-            style={{ border: `1px solid ${tokens.border}`, color: tokens.arabicFg, background: tokens.card }}
+            style={{
+              border: `1px solid ${tokens.border}`,
+              color: tokens.arabicFg,
+              background: tokens.card,
+            }}
           />
           <button
             type="submit"
@@ -104,7 +124,11 @@ export const TafsirBox: React.FC<IProps> = ({ verse, showTafsir, onToggleTafsir 
       {isPending && (
         <div
           className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm"
-          style={{ border: `1px solid ${tokens.border}`, background: tokens.card, color: tokens.transFg }}
+          style={{
+            border: `1px solid ${tokens.border}`,
+            background: tokens.card,
+            color: tokens.transFg,
+          }}
         >
           <div
             className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-t-transparent"
@@ -133,7 +157,11 @@ export const TafsirBox: React.FC<IProps> = ({ verse, showTafsir, onToggleTafsir 
             onClick={() => handleAction(lastQuestion)}
             disabled={!lastQuestion}
             className="w-full rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60"
-            style={{ border: `1px solid ${tokens.error}55`, color: tokens.error, background: tokens.card }}
+            style={{
+              border: `1px solid ${tokens.error}55`,
+              color: tokens.error,
+              background: tokens.card,
+            }}
           >
             Try again
           </button>
@@ -146,7 +174,10 @@ export const TafsirBox: React.FC<IProps> = ({ verse, showTafsir, onToggleTafsir 
             className="animate-in fade-in slide-in-from-bottom-1 rounded-xl p-4 shadow-sm duration-300"
             style={{ border: `1px solid ${tokens.border}`, background: tokens.card }}
           >
-            <h4 className="mb-2 uppercase" style={{ ...typography.tafsirLabel, color: tokens.tafsirLabel }}>
+            <h4
+              className="mb-2 uppercase"
+              style={{ ...typography.tafsirLabel, color: tokens.tafsirLabel }}
+            >
               AI tafsir
             </h4>
             <p className="text-sm leading-relaxed" style={{ color: tokens.arabicFg }}>
@@ -160,4 +191,4 @@ export const TafsirBox: React.FC<IProps> = ({ verse, showTafsir, onToggleTafsir 
       )}
     </div>
   );
-};
+}
