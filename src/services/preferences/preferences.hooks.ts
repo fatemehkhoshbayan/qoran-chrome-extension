@@ -30,26 +30,52 @@ export function usePreferences(isLoggedIn: boolean) {
         translationId: language.defaultTranslation.id,
         languageIso: language.iso_code,
       }),
+    onMutate: async language => {
+      await queryClient.cancelQueries({ queryKey: [QueryKeys.PREFERENCES] });
+      const previous = queryClient.getQueryData([QueryKeys.PREFERENCES]);
+      queryClient.setQueryData([QueryKeys.PREFERENCES], {
+        translationId: language.defaultTranslation.id,
+        languageIso: language.iso_code,
+      });
+      return { previous };
+    },
+    onError: (_error, _language, context) => {
+      if (context?.previous !== undefined) {
+        queryClient.setQueryData([QueryKeys.PREFERENCES], context.previous);
+      }
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QueryKeys.PREFERENCES] });
       queryClient.invalidateQueries({ queryKey: [QueryKeys.VERSE] });
     },
   });
 
-  const translationId = isLoggedIn
-    ? (preferencesQuery.data?.translationId ?? DEFAULT_TRANSLATION_ID)
-    : undefined;
+  const savedTranslationId = preferencesQuery.data?.translationId;
+  const savedLanguageIso = preferencesQuery.data?.languageIso;
+
+  // English is always primary; only request a second translation when the
+  // user explicitly chose a non-English preference.
+  const preferredTranslationId =
+    isLoggedIn &&
+    savedTranslationId != null &&
+    savedLanguageIso !== 'en' &&
+    savedTranslationId !== DEFAULT_TRANSLATION_ID
+      ? savedTranslationId
+      : undefined;
 
   const selectedLanguage =
     languagesQuery.data?.languages.find(
-      language => language.defaultTranslation.id === translationId,
+      language => language.defaultTranslation.id === savedTranslationId,
+    ) ??
+    languagesQuery.data?.languages.find(
+      language => language.iso_code === savedLanguageIso,
     ) ??
     languagesQuery.data?.languages.find(language => language.iso_code === 'en') ??
     null;
 
   return {
     languages: languagesQuery.data?.languages ?? [],
-    translationId,
+    preferredTranslationId,
     selectedLanguage,
     selectLanguage: updateMutation.mutate,
     isUpdating: updateMutation.isPending,

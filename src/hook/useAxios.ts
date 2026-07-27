@@ -1,7 +1,6 @@
 import axios from 'axios';
-import { chromeStorage } from '@/utils/chromeStorage';
-import { getApiUrl, getExtensionSecret } from '@/utils/apiConfig';
-import { getCachedToken, notifySessionChanged } from '@/services/auth/auth.events';
+import { getApiUrl, getExtensionSecret, chromeStorage } from '@/utils';
+import { getCachedToken, notifySessionChanged } from '@/services';
 
 declare module 'axios' {
   export interface AxiosRequestConfig {
@@ -25,7 +24,7 @@ axiosGet.interceptors.request.use(async config => {
   // Prefer in-memory cache (set immediately on login/logout event).
   // Fall back to chrome.storage for the first request after a page reload
   // before the event has fired.
-  const token = getCachedToken() ?? await chromeStorage.get('sessionToken');
+  const token = getCachedToken() ?? (await chromeStorage.get('sessionToken'));
   if (token) {
     config.headers['x-session-token'] = token;
   }
@@ -50,4 +49,3 @@ axiosGet.interceptors.response.use(
     return Promise.reject(error);
   },
 );
-
